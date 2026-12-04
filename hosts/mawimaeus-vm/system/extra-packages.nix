@@ -12,7 +12,6 @@
       chromium
 
       obsidian
-      libreoffice-qt-stable
 
       ffmpeg
       vlc
