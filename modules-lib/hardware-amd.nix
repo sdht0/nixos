@@ -7,7 +7,7 @@
   hardware.amdgpu.initrd.enable = true;
 
   environment.systemPackages = with pkgs; [
-    nvtopPackages.amd
+    nvtop
     amdgpu_top
   ];
 }
