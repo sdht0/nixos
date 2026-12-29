@@ -33,8 +33,11 @@
             xclip="${pkgs.xclip}/bin/xclip"
             grep="${pkgs.gnugrep}/bin/grep"
             cmp="${pkgs.diffutils}/bin/cmp"
+            timeout="${pkgs.coreutils}/bin/timeout"
+            sha256sum="${pkgs.coreutils}/bin/sha256sum"
+            hash_file="''${XDG_RUNTIME_DIR:-/tmp}/wayland-clipboard-bridge.sha256"
 
-            types=$("$wl_paste" -l 2>/dev/null) || exit 0
+            types=$("$timeout" 2 "$wl_paste" -l 2>/dev/null) || exit 0
             [ -n "$types" ] || exit 0
 
             wl_type=""
@@ -64,13 +67,22 @@
             tmp_x=$(${pkgs.coreutils}/bin/mktemp)
             trap '${pkgs.coreutils}/bin/rm -f "$tmp_wl" "$tmp_x"' EXIT
 
-            "$wl_paste" -n --type "$wl_type" > "$tmp_wl" 2>/dev/null || exit 0
+            "$timeout" 2 "$wl_paste" -n --type "$wl_type" > "$tmp_wl" 2>/dev/null || exit 0
             [ -s "$tmp_wl" ] || exit 0
 
-            "$xclip" -selection clipboard -t "$x_target" -o > "$tmp_x" 2>/dev/null || true
+            cur_hash=$("$sha256sum" < "$tmp_wl")
+            if [ -f "$hash_file" ] && [ "$(${pkgs.coreutils}/bin/cat "$hash_file" 2>/dev/null)" = "$x_target:$cur_hash" ]; then
+              exit 0
+            fi
+
+            "$timeout" 2 "$xclip" -selection clipboard -t "$x_target" -o > "$tmp_x" 2>/dev/null || true
             if ! "$cmp" -s "$tmp_wl" "$tmp_x"; then
               ${pkgs.coreutils}/bin/sleep 0.1
-              "$xclip" -selection clipboard -t "$x_target" -i < "$tmp_wl" >/dev/null 2>&1
+              if "$timeout" 2 "$xclip" -selection clipboard -t "$x_target" -i < "$tmp_wl" >/dev/null 2>&1; then
+                printf '%s\n' "$x_target:$cur_hash" > "$hash_file"
+              fi
+            else
+              printf '%s\n' "$x_target:$cur_hash" > "$hash_file"
             fi
           '';
         in
