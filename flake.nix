@@ -24,11 +24,11 @@
     #  inputs.utils.follows = "utils";
     #};
 
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nix-darwin = {
-      url = "github:LnL7/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
-    };
+    # nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # nix-darwin = {
+    #   url = "github:LnL7/nix-darwin";
+    #   inputs.nixpkgs.follows = "nixpkgs-darwin";
+    # };
 
     utils.url = "github:numtide/flake-utils";
   };
@@ -101,24 +101,24 @@
             ];
         };
 
-      darwinConfigs_f =
-        hostname: hostData:
-        inputs.nix-darwin.lib.darwinSystem {
-          system = hostData.system;
-          specialArgs = {
-            hostData = hostData // {
-              inherit hostname;
-            };
-            inherit inputs;
-          };
-          modules = [
-            ./overlays
-          ]
-          ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/system)
-          ++ (lib'.nixFilesInDir_f ./hosts/+common/darwin)
-          ++ (lib'.nixFilesInDir_f ./options)
-          ++ (lib'.nixFilesInDir_f ./options/darwin);
-        };
+      # darwinConfigs_f =
+      #   hostname: hostData:
+      #   inputs.nix-darwin.lib.darwinSystem {
+      #     system = hostData.system;
+      #     specialArgs = {
+      #       hostData = hostData // {
+      #         inherit hostname;
+      #       };
+      #       inherit inputs;
+      #     };
+      #     modules = [
+      #       ./overlays
+      #     ]
+      #     ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/system)
+      #     ++ (lib'.nixFilesInDir_f ./hosts/+common/darwin)
+      #     ++ (lib'.nixFilesInDir_f ./options)
+      #     ++ (lib'.nixFilesInDir_f ./options/darwin);
+      #   };
 
       hostsData_f =
         isDarwin:
@@ -127,12 +127,12 @@
         );
 
       hosts = hostsData_f false;
-      hostsDarwin = hostsData_f true;
+      # hostsDarwin = hostsData_f true;
     in
     {
       nixosConfigurations = lib.mapAttrs nixosConfigs_f hosts;
 
-      darwinConfigurations = lib.mapAttrs darwinConfigs_f hostsDarwin;
+      # darwinConfigurations = lib.mapAttrs darwinConfigs_f hostsDarwin;
     }
     // inputs.utils.lib.eachDefaultSystem (system: {
       devShells = devShells_f system;
