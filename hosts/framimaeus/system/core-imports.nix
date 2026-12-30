@@ -27,5 +27,6 @@
     ../../../modules-lib/pkgs-docker.nix
     ../../../modules-lib/pkgs-graphics.nix
     ../../../modules-lib/pkgs-beancount.nix
+    ../../../modules-lib/pkgs-ollama.nix
   ];
 }
