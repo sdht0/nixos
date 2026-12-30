@@ -21,7 +21,16 @@
     # 15728640 pages * 4KB/page = ~60GB
     "ttm.pages_limit=26214400"
     "ttm.page_pool_size=15728640"
+
+    # Prevent USB autosuspend from dropping TerraMaster ZFS DAS enclosure
+    "usbcore.autosuspend=-1"
   ];
+
+  # Keep TerraMaster ASM107x hub (174c:2074) and TDAS drive bridges (0480:a006) awake
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="174c", ATTR{idProduct}=="2074", ATTR{power/control}="on"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0480", ATTR{idProduct}=="a006", ATTR{power/control}="on"
+  '';
   boot.initrd.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
