@@ -13,6 +13,7 @@ in
     "d ${home}/.ssh 0700 - - -"
     "d ${home}/.config/autostart 0755 - - -"
     "d ${home}/.local/share/applications 0755 - - -"
+    "z ${home}/.config/dotfiles.safe/ssh/id_ed25519 0400 - - -"
   ]
   ++ lib'.tmpfilesLinks_f home (
     [
