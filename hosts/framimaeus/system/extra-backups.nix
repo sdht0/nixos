@@ -14,6 +14,7 @@
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "23:00";
+      Persistent = true;
       Unit = "backup-root.service";
     };
   };
@@ -33,6 +34,7 @@
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "06:00";
+      Persistent = true;
       Unit = "backup.service";
     };
   };

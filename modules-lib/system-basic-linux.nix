@@ -7,7 +7,10 @@
   boot.tmp.useTmpfs = true;
   services.dbus.implementation = "broker";
 
-  boot.kernelParams = [ "nmi_watchdog=0" ];
+  boot.kernelParams = [
+    "quiet"
+    "nmi_watchdog=0"
+  ];
 
   boot.kernel.sysctl = {
     "kernel.sysrq" = 1;

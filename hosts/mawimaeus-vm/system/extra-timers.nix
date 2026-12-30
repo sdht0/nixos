@@ -24,7 +24,7 @@ in
       User = mainUser;
     };
     environment = {
-      SSH_AUTH_SOCK = "/run/user/1000/ssh-agent";
+      SSH_AUTH_SOCK = "/run/user/${toString hostData.users.mainuser.uid}/ssh-agent";
       PATH = lib.mkForce "/run/current-system/sw/bin";
     };
   };

@@ -12,7 +12,6 @@
     ../../../modules-lib/hardware-laptop-lid-ignore.nix
 
     ../../../modules-lib/system-basic-linux.nix
-    ../../../modules-lib/system-initrd-systemd.nix
     ../../../modules-lib/system-oom.nix
     ../../../modules-lib/system-systemd-boot.nix
     ../../../modules-lib/system-users.nix

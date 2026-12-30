@@ -3,7 +3,7 @@
   nixpkgs.overlays = [
     (final: prev: {
       yt-dlp = prev.yt-dlp.overrideAttrs (old: {
-        patches = [ ./files/yt-dlp-enhance.patch ];
+        patches = (old.patches or [ ]) ++ [ ./files/yt-dlp-enhance.patch ];
       });
     })
   ];
