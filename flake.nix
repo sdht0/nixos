@@ -8,16 +8,6 @@
     # nixpkgs.url = "git+file:///home/artimaeus/Downloads/installations/osnixpkgs";
     # nixpkgs2505.url = "github:nixos/nixpkgs/release-25.05";
 
-    homeManager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    #plasmaManager = {
-    #  url = "github:nix-community/plasma-manager";
-    #  inputs.nixpkgs.follows = "nixpkgs";
-    #  inputs.home-manager.follows = "homeManager";
-    #};
-
     #nixOlde = {
     #  url = "github:trofi/nix-olde";
     #  inputs.nixpkgs.follows = "nixpkgs";
@@ -54,19 +44,6 @@
           lib'.filesInDir_f ./packages
         );
 
-      hmUserConfigs_f =
-        hostname: userId: userData:
-        lib.nameValuePair userData.username (
-          { ... }:
-          {
-            home.username = userData.username;
-            imports =
-              (lib'.nixFilesInDir_f ./hosts/+common/home)
-              ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/home/common)
-              ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/home/${userData.username});
-          }
-        );
-
       nixosConfigs_f =
         hostname: hostData:
         lib.nixosSystem {
@@ -78,27 +55,12 @@
             inherit lib' inputs;
           };
           modules = [
-              ./overlays
-            ]
-            ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/system)
-            ++ (lib'.nixFilesInDir_f ./hosts/+common/nixos)
-            ++ (lib'.nixFilesInDir_f ./options)
-            ++ (lib'.nixFilesInDir_f ./options/nixos)
-            ++ lib.optionals (!(hostData.noHm or false)) [
-              inputs.homeManager.nixosModules.home-manager
-              {
-                home-manager = {
-                  users = lib.mapAttrs' (hmUserConfigs_f hostname) hostData.users;
-                  extraSpecialArgs = {
-                    inherit (hostData) users;
-                    inherit lib';
-                  };
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-                  #sharedModules = [ inputs.plasmaManager.homeModules.plasma-manager ];
-                };
-              }
-            ];
+            ./overlays
+          ]
+          ++ (lib'.nixFilesInDir_f ./hosts/${hostname}/system)
+          ++ (lib'.nixFilesInDir_f ./hosts/+common/nixos)
+          ++ (lib'.nixFilesInDir_f ./options)
+          ++ (lib'.nixFilesInDir_f ./options/nixos);
         };
 
       # darwinConfigs_f =

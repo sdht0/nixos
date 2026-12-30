@@ -2,21 +2,17 @@
 rec {
   deepMerge_f = list: builtins.foldl' (merged: new: lib.recursiveUpdate merged new) { } list;
 
-  # Creates links from a list [{ link = ...; dest = ...; } ...]
-  linkFiles_f =
-    fileModule: homeDirectory: list:
-    let
-      f_map =
-        { link, dest }:
-        let
-          # Prefix home directory if `dest` is not an absolute path
-          prefix = if (lib.hasPrefix "/" dest) then "" else "${homeDirectory}/";
-        in
-        {
-          ${link}.source = fileModule.mkOutOfStoreSymlink "${prefix}${dest}";
-        };
-    in
-    deepMerge_f (map f_map list);
+  # Creates systemd-tmpfiles L+ symlink rules from a list [{ link = ...; dest = ...; } ...]
+  tmpfilesLinks_f =
+    homeDirectory: list:
+    map (
+      { link, dest }:
+      let
+        src = if lib.hasPrefix "/" link then link else "${homeDirectory}/${link}";
+        target = if lib.hasPrefix "/" dest then dest else "${homeDirectory}/${dest}";
+      in
+      "L+ ${src} - - - - ${target}"
+    ) list;
 
   autostartApplication_f = app: {
     link = ".config/autostart/${app}";
